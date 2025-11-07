@@ -1,157 +1,181 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>翻花绳 · 消失型呼吸（大幅度） · 无空节点</title>
+  <title>StringWeaver</title>
   <style>
-    :root {
-      --pad-on: #ffffff;
-      --pad-off: #666666;
-      --pad-fill: rgba(0,0,0,0.55);
+    :root{
+      --pad-on:#ffffff;
+      --pad-off:#666666;
+      --pad-fill:rgba(0,0,0,0.55);
     }
-    * { box-sizing: border-box; }
-    html, body { height: 100%; }
-    body {
-      margin: 0;
-      background: #000;
-      overflow: hidden;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      overscroll-behavior: contain;
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:#000;
+      overflow:hidden;
+      touch-action:none;
+      user-select:none;
+      -webkit-user-select:none;
+      overscroll-behavior:contain;
+      color:#eee;
+      font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,Helvetica;
     }
-    .bg-video {
-      position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover;
-      z-index: 0; pointer-events: none; opacity: .3;
+    .bg-video{
+      position:fixed; inset:0; width:100%; height:100%;
+      object-fit:cover; z-index:0; pointer-events:none; opacity:.3;
     }
-    canvas { position: fixed; inset: 0; display: block; z-index: 1; background: transparent; }
-    .pads {
-      position: fixed; left: 50%; bottom: clamp(24px, 6vh, 64px); transform: translateX(-50%);
-      z-index: 2;
-      display: grid; grid-template-columns: repeat(5, minmax(72px, 1fr));
-      gap: clamp(36px, 8vw, 120px);
-      align-items: end; padding: 0 clamp(16px,4vw,64px); width: min(96vw, 1400px);
+    canvas{position:fixed; inset:0; display:block; z-index:1; background:transparent}
+    .pads{
+      position:fixed; left:50%; bottom:clamp(24px,6vh,64px); transform:translateX(-50%);
+      z-index:2;
+      display:grid; grid-template-columns:repeat(5,minmax(72px,1fr));
+      gap:clamp(36px,8vw,120px);
+      align-items:end; padding:0 clamp(16px,4vw,64px); width:min(96vw,1400px);
     }
-    .pad {
-      position: relative; width: clamp(64px, 9.5vw, 108px); height: clamp(64px, 9.5vw, 108px);
-      border-radius: 999px; border: 2px solid var(--pad-off); background: var(--pad-fill);
-      display: grid; place-items: center;
-      transition: transform .12s ease-out, border-color .12s ease-out, box-shadow .12s ease-out, background .12s ease-out;
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 8px 22px rgba(0,0,0,.45);
-      color: #eee; font-family: ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", Arial;
+    .pad{
+      position:relative; width:clamp(64px,9.5vw,108px); height:clamp(64px,9.5vw,108px);
+      border-radius:999px; border:2px solid var(--pad-off); background:var(--pad-fill);
+      display:grid; place-items:center;
+      transition:transform .12s ease-out,border-color .12s ease-out,box-shadow .12s ease-out,background .12s ease-out;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.1), 0 8px 22px rgba(0,0,0,.45);
+      color:#eee;
     }
-    .pad::after { content: ""; position: absolute; inset: 0; border-radius: 999px;
-      background: radial-gradient(100px 100px at 50% 30%, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 55%);
-      pointer-events: none;
+    .pad::after{
+      content:""; position:absolute; inset:0; border-radius:999px;
+      background:radial-gradient(100px 100px at 50% 30%, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 55%);
+      pointer-events:none;
     }
-    .pad.active { border-color: var(--pad-on); transform: translateY(-6px) scale(1.03);
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 12px 28px rgba(0,0,0,.55);
-    }
-    .pad span { font-size: clamp(15px, 2.6vw, 22px); opacity: .9; }
+    .pad.active{ border-color:var(--pad-on); transform:translateY(-6px) scale(1.03);
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.22), 0 12px 28px rgba(0,0,0,.55); }
+    .pad span{ font-size:clamp(15px,2.6vw,22px); opacity:.9; }
   </style>
 </head>
 <body>
-  <video class="bg-video" id="bgvid" autoplay muted loop playsinline webkit-playsinline preload="auto">
+  <video class="bg-video" id="bgvid" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true">
     <source src="video/bg.mp4" type="video/mp4" />
   </video>
 
   <canvas id="stage" aria-hidden="true"></canvas>
 
-  <div class="pads" aria-label="五个可交互点位">
-    <button class="pad" data-index="0" aria-pressed="false" aria-label="点位1"><span>1</span></button>
-    <button class="pad" data-index="1" aria-pressed="false" aria-label="点位2"><span>2</span></button>
-    <button class="pad" data-index="2" aria-pressed="false" aria-label="点位3"><span>3</span></button>
-    <button class="pad" data-index="3" aria-pressed="false" aria-label="点位4"><span>4</span></button>
-    <button class="pad" data-index="4" aria-pressed="false" aria-label="点位5"><span>5</span></button>
+  <div class="pads" aria-label="five touch pads">
+    <button class="pad" data-index="0" aria-pressed="false" aria-label="pad 1"><span>1</span></button>
+    <button class="pad" data-index="1" aria-pressed="false" aria-label="pad 2"><span>2</span></button>
+    <button class="pad" data-index="2" aria-pressed="false" aria-label="pad 3"><span>3</span></button>
+    <button class="pad" data-index="3" aria-pressed="false" aria-label="pad 4"><span>4</span></button>
+    <button class="pad" data-index="4" aria-pressed="false" aria-label="pad 5"><span>5</span></button>
   </div>
 
   <script>
   ;(() => {
-    // ===== Video autoplay =====
+    // Video autoplay (mobile-safe)
     const vid = document.getElementById('bgvid');
-    function ensureVideo(){ try{vid.muted=true;}catch(e){} const p=vid.play(); if(p&&p.then)p.catch(()=>{}); }
-    vid.addEventListener('loadeddata', ensureVideo);
-    document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) ensureVideo(); });
-    window.addEventListener('pointerdown', ()=>ensureVideo(), { once:true });
+    function tryPlay(){
+      if(!vid) return;
+      try{
+        vid.muted = true;
+        vid.loop = true;
+        vid.playsInline = true;
+        vid.setAttribute('playsinline','');
+        vid.setAttribute('webkit-playsinline','');
+        const p = vid.play();
+        if (p && typeof p.then === 'function') { p.catch(()=>{}); }
+      }catch(e){}
+    }
+    ['loadedmetadata','canplay','canplaythrough','suspend'].forEach(ev=>vid.addEventListener(ev, tryPlay));
+    document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) tryPlay(); });
+    window.addEventListener('pointerdown', tryPlay, { once:true });
+    window.addEventListener('touchstart', tryPlay, { once:true, passive:true });
+    window.addEventListener('click', tryPlay, { once:true });
+    setTimeout(tryPlay, 1500);
 
-    // ===== Canvas / DPR cap =====
+    // Canvas / DPR
     const DPR_CAP = 1.25;
     const canvas = document.getElementById('stage');
     const ctx = canvas.getContext('2d', { alpha: true });
-    const padBtns = Array.from(document.querySelectorAll('.pad'));
-    let dpr = Math.min(DPR_CAP, Math.max(1, devicePixelRatio || 1));
+    const pads = Array.from(document.querySelectorAll('.pad'));
+    let dpr = Math.min(DPR_CAP, Math.max(1, window.devicePixelRatio || 1));
 
     function resize(){
-      const { innerWidth:w, innerHeight:h } = window;
-      dpr = Math.min(DPR_CAP, Math.max(1, devicePixelRatio || 1));
+      const w = innerWidth, h = innerHeight;
+      dpr = Math.min(DPR_CAP, Math.max(1, window.devicePixelRatio || 1));
       canvas.width = Math.floor(w*dpr); canvas.height = Math.floor(h*dpr);
-      canvas.style.width = w+'px'; canvas.style.height = h+'px';
+      canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
       ctx.setTransform(dpr,0,0,dpr,0,0);
       weaver.computeAnchors();
-      ctx.clearRect(0,0,canvas.width, canvas.height);
+      ctx.clearRect(0,0,canvas.width,canvas.height);
     }
     addEventListener('resize', resize);
 
     // RNG
     function mulberry32(a){ return function(){ let t=a+=0x6D2B79F5; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
-    const rnd = { seed: 64231, rng: mulberry32(64231), reseed(s){ this.seed = (s||0) ^ (Math.random()*1e9|0); this.rng = mulberry32(this.seed); } };
+    const rnd = { seed: 64231, rng: mulberry32(64231), reseed(s){ this.seed=(s||0) ^ (Math.random()*1e9|0); this.rng=mulberry32(this.seed);} };
     const rand = (a,b)=> a + (b-a)*rnd.rng();
 
-    // Interaction
-    const activePointers=new Map(); const padActive=[false,false,false,false,false];
+    // Interaction (1-5 toggle, Space reset)
+    const padActive=[false,false,false,false,false];
     function maskFromActive(){ let m=0; for(let i=0;i<5;i++) if(padActive[i]) m|=(1<<i); return m; }
-    function updatePadUI(){ padBtns.forEach((b,i)=>{ const on=padActive[i]; b.classList.toggle('active',on); b.setAttribute('aria-pressed', String(on)); }); }
-    padBtns.forEach(btn=>{
-      btn.addEventListener('pointerdown', e=>{ const idx=+btn.dataset.index; btn.setPointerCapture?.(e.pointerId); activePointers.set(e.pointerId,idx); padActive[idx]=true; onComboChange(); e.preventDefault(); });
-      btn.addEventListener('pointerup', e=>{ const idx=activePointers.get(e.pointerId); if(idx!=null){ padActive[idx]=false; activePointers.delete(e.pointerId); onComboChange(); }});
-      btn.addEventListener('pointercancel', e=>{ const idx=activePointers.get(e.pointerId); if(idx!=null){ padActive[idx]=false; activePointers.delete(e.pointerId); onComboChange(); }});
+    function updatePadUI(){ pads.forEach((b,i)=>{ const on=padActive[i]; b.classList.toggle('active',on); b.setAttribute('aria-pressed', String(on)); }); }
+    pads.forEach(btn=>{
+      btn.addEventListener('pointerdown', e=>{ const i=+btn.dataset.index; btn.setPointerCapture?.(e.pointerId); padActive[i]=true; onComboChange(); e.preventDefault(); });
+      btn.addEventListener('pointerup',   e=>{ const i=+btn.dataset.index; padActive[i]=false; onComboChange(); });
+      btn.addEventListener('pointercancel', e=>{ const i=+btn.dataset.index; padActive[i]=false; onComboChange(); });
     });
     addEventListener('keydown', e=>{
-      if(e.key>='1' && e.key<='5'){ const idx=+e.key-1; padActive[idx]=!padActive[idx]; onComboChange(); }
+      if(e.key>='1' && e.key<='5'){ const i=+e.key-1; padActive[i]=!padActive[i]; onComboChange(); }
       else if(e.key===' '){ e.preventDefault(); for(let i=0;i<5;i++) padActive[i]=false; onComboChange(); }
     });
 
-    // Text/line styles
-    const textRender={ fontBase:11, corridorFactor:3.2, charAdvance:32, scrollSpeed:55,
-      charBag:'01{}[]()<>=+-*/.,;:|&^%$#@!~ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
-      fontStack:'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
-      nextCharIdx:0
+    // Text / line styles
+    const textRender = {
+      fontBase: 11,
+      corridorFactor: 3.2,
+      charAdvance: 32,
+      scrollSpeed: 55,
+      charBag: '01{}[]()<>=+-*/.,;:|&^%$#@!~ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+      fontStack: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+      nextCharIdx: 0
     };
     function nextChar(){ const s=textRender.charBag; textRender.nextCharIdx=(textRender.nextCharIdx+1)%s.length; return s[textRender.nextCharIdx]; }
-    // 基础红线（固定宽度，不随呼吸变化）
-    const redLine={ coreW:2.0, glowW:6.0, core:'255,80,80', glow:'255,60,60' };
-    // 消失型呼吸：整体透明度 0～1 大幅度脉动
-    const breathe={ speed: 1.05, min: 0.00, max: 1.00, curve: 1.6 }; // curve>1 让两端停留更久（更像呼吸）
 
-    // Weaver（延续“无空节点/右侧覆盖/底部连结”的逻辑）
+    // thin red line (alpha breathing)
+    const redLine = { coreW: 2.0, glowW: 6.0, core:'255,80,80', glow:'255,60,60' };
+    const breathe = { speed: 1.05, min: 0.00, max: 1.00, curve: 1.8 };
+
+    // Weaver
     const weaver = {
-      anchorsBottom:[], anchorsTop:[], segs:[], t:0, mask:0, w:0, h:0, bottomY:0,
+      anchorsBottom: [], anchorsTop: [], segs: [], t: 0, mask: 0, w:0, h:0, bottomY:0,
       computeAnchors(){
-        const rc=canvas.getBoundingClientRect(); this.w=canvas.width/dpr; this.h=canvas.height/dpr;
-        this.anchorsBottom=[];
-        for(const btn of padBtns){ const r=btn.getBoundingClientRect(); this.anchorsBottom.push({x:r.left+r.width/2-rc.left, y:r.top+r.height/2-rc.top}); }
-        this.anchorsTop=this.anchorsBottom.map((p,i,arr)=>{ const u=(i/(arr.length-1))*2-1; const arch=-0.18*this.h+Math.abs(u)*0.1*this.h; return {x:p.x, y:this.h*0.18+arch}; });
+        const rc = canvas.getBoundingClientRect();
+        this.w = canvas.width/dpr; this.h = canvas.height/dpr;
+        this.anchorsBottom = [];
+        for(const b of pads){ const r=b.getBoundingClientRect(); this.anchorsBottom.push({x:r.left+r.width/2-rc.left, y:r.top+r.height/2-rc.top}); }
+        this.anchorsTop = this.anchorsBottom.map((p,i,arr)=>{
+          const u=(i/(arr.length-1))*2-1;
+          const arch=-0.18*this.h + Math.abs(u)*0.10*this.h;
+          return { x:p.x, y:this.h*0.18 + arch };
+        });
         this.bottomY = Math.min(...this.anchorsBottom.map(p=>p.y)) - 10;
       },
       reset(mask){
         this.t=0; this.mask=mask; this.segs.length=0;
-        const mkSeg=(p0,pc,p1,delay=0,type='tt',meta={})=>({ pts:polylineBezier(p0,pc,p1,96), delay, chars:prefillChars(180), nodes:[], type, meta, phase: Math.random()*Math.PI*2 });
+        const mkSeg=(p0,pc,p1,delay=0,type='tt',meta={})=>({ pts:polylineBezier(p0,pc,p1,96), delay, chars:prefillChars(180), nodes:[], type, meta, phase:Math.random()*Math.PI*2 });
         const addBezier=(a,b,up,d)=> this.segs.push(mkSeg(a,{x:(a.x+b.x)/2,y:(a.y+b.y)/2+up},b,d,'tt'));
         const addStraight=(a,b,d,meta={})=> this.segs.push(mkSeg(a,{x:(a.x+b.x)/2,y:(a.y+b.y)/2},b,d,'tb',meta));
-        const addVertical=(i,d)=>{ const b=this.anchorsBottom[i], t=this.anchorsTop[i]; const mid={x:(b.x+t.x)/2+(Math.random()*20-10), y:(b.y+t.y)/2-(20+Math.random()*40)}; this.segs.push(mkSeg(b,mid,t,d,'tb',{to:i})); };
-        const addBottom=(i,j,d)=>{ const bi=this.anchorsBottom[i], bj=this.anchorsBottom[j]; const mid={ x:(bi.x+bj.x)/2, y:this.bottomY - 24 - Math.random()*18 }; this.segs.push(mkSeg(bi, mid, bj, d, 'bb', {to:j})); };
+        const addVertical=(i,d)=>{ const B=this.anchorsBottom[i], T=this.anchorsTop[i]; const M={x:(B.x+T.x)/2+(Math.random()*20-10), y:(B.y+T.y)/2-(20+Math.random()*40)}; this.segs.push(mkSeg(B,M,T,d,'tb',{to:i})); };
+        const addBottom=(i,j,d)=>{ const bi=this.anchorsBottom[i], bj=this.anchorsBottom[j]; const mid={ x:(bi.x+bj.x)/2, y:this.bottomY - 24 - Math.random()*18 }; this.segs.push(mkSeg(bi,mid,bj,d,'bb',{to:j})); };
 
-        // 顶部弧
+        // top arches
         for(let i=0;i<4;i++) addBezier(this.anchorsTop[i], this.anchorsTop[i+1], -80, 0.05*i);
 
-        const actIdx=[0,1,2,3,4].filter(i=> (mask>>i)&1 );
-        const srcIdx=actIdx.length?actIdx:[0,1,2,3,4];
-        const targetCount=Math.max(4, srcIdx.length*2+2);
+        const act=[0,1,2,3,4].filter(i=> (mask>>i)&1 ); const src=act.length?act:[0,1,2,3,4];
+        const targetCount=Math.max(4, src.length*2+2);
         const vMax=Math.floor(targetCount*.30); let vCnt=0, xCnt=0;
 
         for(let k=0;k<targetCount;k++){
-          const i=srcIdx[Math.floor(rand(0,srcIdx.length))];
+          const i=src[Math.floor(rand(0,src.length))];
           const r=rand(0,1);
           if(r<.60){
             const choices=[(i+2)%5,(i+3)%5,(i+4)%5];
@@ -164,52 +188,53 @@
             addBezier(this.anchorsTop[i], this.anchorsTop[j], -(60+Math.random()*60), 0.12+k*0.03);
           }
         }
-        if(xCnt===0 && srcIdx.length>=2){
-          addStraight(this.anchorsTop[srcIdx[0]], this.anchorsBottom[srcIdx[srcIdx.length-1]], 0.2, {to:srcIdx[srcIdx.length-1]});
+        if(xCnt===0 && src.length>=2){
+          addStraight(this.anchorsTop[src[0]], this.anchorsBottom[src[src.length-1]], 0.2, {to:src[src.length-1]});
         }
 
-        // 底部至少 1 条
+        // bottom inbound at least 1
         const inbound=[0,0,0,0,0];
         for(const s of this.segs) if((s.type==='tb'||s.type==='bb') && s.meta && s.meta.to!=null) inbound[s.meta.to]++;
         for(let j=0;j<5;j++) if(inbound[j]===0){
-          let src=0, best=-1; for(let i=0;i<5;i++){ const d=Math.abs(i-j); if(d>best){ best=d; src=i; } }
-          addStraight(this.anchorsTop[src], this.anchorsBottom[j], 0.22+rand(0,0.1), {to:j});
+          let from=0, best=-1; for(let i=0;i<5;i++){ const d=Math.abs(i-j); if(d>best){ best=d; from=i; } }
+          addStraight(this.anchorsTop[from], this.anchorsBottom[j], 0.22+rand(0,0.1), {to:j});
         }
 
-        // 顶部至少 1 条
+        // top outbound at least 1
         const topOut=[0,0,0,0,0];
         for(const s of this.segs){
-          const start=s.pts[0]; let nearestTop=-1, best=1e9;
-          for(let i=0;i<5;i++){ const t=this.anchorsTop[i]; const d=(t.x-start.x)**2+(t.y-start.y)**2; if(d<best){ best=d; nearestTop=i; } }
-          if(nearestTop>=0) topOut[nearestTop]++;
+          const start=s.pts[0]; let nearest=-1, best=1e9;
+          for(let i=0;i<5;i++){ const t=this.anchorsTop[i]; const d=(t.x-start.x)**2+(t.y-start.y)**2; if(d<best){ best=d; nearest=i; } }
+          if(nearest>=0) topOut[nearest]++;
         }
         for(let i=0;i<5;i++) if(topOut[i]===0){
-          const j=(i>2)? 0 : 4; addStraight(this.anchorsTop[i], this.anchorsBottom[j], 0.25+rand(0,0.1), {to:j});
+          const j=(i>2)?0:4; addStraight(this.anchorsTop[i], this.anchorsBottom[j], 0.25+rand(0,0.1), {to:j});
         }
 
-        // 底部-底部连结
-        const bbPairs=[[0,1],[1,2],[2,3],[3,4]]; const bbCount=2+Math.floor(rand(0,2));
-        const used=new Set(); for(let n=0;n<bbCount;n++){ const k=Math.floor(rand(0, bbPairs.length)); if(used.has(k)){ n--; continue; } used.add(k); const [i,j]=bbPairs[k]; addBottom(i,j, 0.10+n*0.03); }
+        // bottom-bottom links
+        const pairs=[[0,1],[1,2],[2,3],[3,4]]; const count=2+Math.floor(rand(0,2)); const used=new Set();
+        for(let n=0;n<count;n++){ const k=Math.floor(rand(0,pairs.length)); if(used.has(k)){ n--; continue; } used.add(k); const [i,j]=pairs[k]; addBottom(i,j, 0.10+n*0.03); }
 
-        // 右侧覆盖加强
-        const rightBandX=this.w*0.93; const crossesRight=s=> s.pts.some(p=>p.x>=rightBandX);
-        let rightCount=this.segs.reduce((n,s)=> n+(crossesRight(s)?1:0), 0);
-        while(rightCount<2){ const candTop=[0,1,2][Math.floor(rand(0,3))]; addStraight(this.anchorsTop[candTop], this.anchorsBottom[4], 0.18+rand(0,0.1), {to:4}); rightCount++; }
+        // ensure right edge coverage (last 7%)
+        const rightX=this.w*0.93; const crosses=s=> s.pts.some(p=>p.x>=rightX);
+        let rc=this.segs.reduce((n,s)=> n+(crosses(s)?1:0),0);
+        while(rc<2){ const cand=[0,1,2][Math.floor(rand(0,3))]; addStraight(this.anchorsTop[cand], this.anchorsBottom[4], 0.18+rand(0,0.1), {to:4}); rc++; }
 
         findIntersections(this.segs);
       },
       draw(dt){
-        this.t+=dt; ctx.clearRect(0,0,canvas.width, canvas.height);
+        this.t+=dt;
+        ctx.clearRect(0,0,canvas.width,canvas.height);
         for(const s of this.segs){
-          const prog=Math.max(0, Math.min(1, (this.t - s.delay)*0.65 ));
+          const prog=Math.max(0, Math.min(1, (this.t - s.delay) * 0.65 ));
           if(prog<0.999) drawTextAlong(s,prog,this.t);
-          else drawRedThin(s, this.t, s.phase);
+          else drawRedFade(s,this.t,s.phase);
         }
       }
     };
 
-    // ----- helpers -----
-    function polylineBezier(p0, pc, p1, n){ const out=new Array(n); for(let i=0;i<n;i++){ const t=i/(n-1); const x=(1-t)*(1-t)*p0.x+2*(1-t)*t*pc.x+t*t*p1.x; const y=(1-t)*(1-t)*p0.y+2*(1-t)*t*pc.y+t*t*p1.y; out[i]={x,y}; } return out; }
+    // helpers
+    function polylineBezier(p0,pc,p1,n){ const out=new Array(n); for(let i=0;i<n;i++){ const t=i/(n-1); const x=(1-t)*(1-t)*p0.x + 2*(1-t)*t*pc.x + t*t*p1.x; const y=(1-t)*(1-t)*p0.y + 2*(1-t)*t*pc.y + t*t*p1.y; out[i]={x,y}; } return out; }
     function prefillChars(n){ const a=new Array(n); for(let i=0;i<n;i++) a[i]=nextChar(); return a; }
     function findIntersections(segs){
       const TH=14; for(const s of segs) s.nodes.length=0;
@@ -222,52 +247,77 @@
         }
       }
     }
-    function nearestNodeScale(seg, idx){ if(!seg.nodes||!seg.nodes.length) return 1; let best=1; for(const nd of seg.nodes){ const d=Math.abs((nd.i||0)-idx); if(d<8){ const k=(8-d)/8; best=Math.max(best,1+1.0*k); } } return best; }
-    function drawTextAlong(seg, progress, time){
-      const pts=seg.pts, upTo=Math.max(2, Math.floor(pts.length*progress));
-      const adv=textRender.charAdvance, corridor=Math.max(6, adv/textRender.corridorFactor);
-      // corridor
-      ctx.save(); ctx.globalCompositeOperation='source-over'; ctx.strokeStyle='rgba(0,0,0,.60)'; ctx.lineWidth=corridor; ctx.lineCap='round';
-      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for(let i=1;i<upTo;i++) ctx.lineTo(pts[i].x, pts[i].y); ctx.stroke(); ctx.restore();
-      // text
-      ctx.save(); ctx.globalCompositeOperation='source-over'; ctx.fillStyle='rgba(255,235,235,.98)'; ctx.strokeStyle='rgba(0,0,0,.35)';
-      ctx.textAlign='center'; ctx.textBaseline='middle';
-      const speed=textRender.scrollSpeed; let acc=(time*speed)%adv; let prev=pts[0];
-      for(let i=1;i<upTo;i++){ const cur=pts[i]; const dist=Math.hypot(cur.x-prev.x, cur.y-prev.y); acc+=dist;
-        if(acc>=adv){ acc-=adv; const ang=Math.atan2(cur.y-prev.y, cur.x-prev.x); const scale=nearestNodeScale(seg,i); const px=Math.max(9,textRender.fontBase)*scale;
-          ctx.save(); ctx.translate(cur.x,cur.y); ctx.rotate(ang); ctx.font=`${px}px ${textRender.fontStack}`; const ch=seg.chars[i%seg.chars.length]; ctx.lineWidth=scale>1.01?0.9:0.6; ctx.strokeText(ch,0,0); ctx.fillText(ch,0,0); ctx.restore(); prev=cur; }
-      } ctx.restore();
+    function nearestNodeScale(seg, idx){
+      if(!seg.nodes || !seg.nodes.length) return 1;
+      let best=1;
+      for(const nd of seg.nodes){
+        const d=Math.abs((nd.i||0)-idx);
+        if(d<8){ const k=(8-d)/8; best=Math.max(best,1+1.0*k); }
+      }
+      return best;
     }
-    function drawRedThin(seg, t, phase){
+    function drawTextAlong(seg, progress, time){
+      const pts=seg.pts, N=pts.length, upTo=Math.max(2, Math.floor(N*progress));
+      const adv=textRender.charAdvance, corridor=Math.max(6, adv/textRender.corridorFactor);
+      ctx.save();
+      ctx.globalCompositeOperation='source-over';
+      ctx.strokeStyle='rgba(0,0,0,0.60)';
+      ctx.lineWidth=corridor; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      for(let i=1;i<upTo;i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalCompositeOperation='source-over';
+      ctx.fillStyle='rgba(255,235,235,0.98)';
+      ctx.strokeStyle='rgba(0,0,0,0.35)';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      const speed=textRender.scrollSpeed;
+      let acc=(time*speed)%adv; let prev=pts[0];
+      for(let i=1;i<upTo;i++){
+        const cur=pts[i]; const dist=Math.hypot(cur.x-prev.x, cur.y-prev.y); acc+=dist;
+        if(acc>=adv){
+          acc-=adv;
+          const ang=Math.atan2(cur.y-prev.y, cur.x-prev.x);
+          const scale=nearestNodeScale(seg,i);
+          const px=Math.max(9,textRender.fontBase)*scale;
+          ctx.save(); ctx.translate(cur.x,cur.y); ctx.rotate(ang);
+          ctx.font=`${px}px ${textRender.fontStack}`;
+          const ch=seg.chars[i % seg.chars.length];
+          ctx.lineWidth=scale>1.01?0.9:0.6; ctx.strokeText(ch,0,0); ctx.fillText(ch,0,0);
+          ctx.restore();
+          prev=cur;
+        }
+      }
+      ctx.restore();
+    }
+    function drawRedFade(seg, t, phase){
       const pts=seg.pts, N=pts.length;
-
-      // 消失型呼吸：整体透明度从 0 到 1，大幅度。
-      // 采用正弦+幂曲线让近“消失”和“满亮”时停留更久，更像呼吸。
       const s = 0.5 + 0.5 * Math.sin(t*breathe.speed + (phase||0)); // 0..1
-      const k = Math.pow(s, breathe.curve);                              // 曲线整形
-      const a = breathe.min + (breathe.max - breathe.min) * k;           // 透明度
+      const k = Math.pow(s, breathe.curve);
+      const a = breathe.min + (breathe.max - breathe.min) * k;
+      if (a <= 0.01) return;
 
-      if (a <= 0.01) return; // 几乎不可见时直接跳过绘制
-
-      // glow
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
       for(let i=1;i<N;i++) ctx.lineTo(pts[i].x, pts[i].y);
       ctx.lineCap='round'; ctx.lineJoin='round';
       ctx.strokeStyle=`rgba(${redLine.glow}, ${0.35 * a})`; ctx.lineWidth=redLine.glowW; ctx.stroke();
 
-      // core
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
       for(let i=1;i<N;i++) ctx.lineTo(pts[i].x, pts[i].y);
       ctx.strokeStyle=`rgba(${redLine.core}, ${1.0 * a})`; ctx.lineWidth=redLine.coreW; ctx.stroke();
     }
 
-    // combo & loop
+    // Combo & RAF
     const combo={mask:0};
     function onComboChange(){ updatePadUI(); const m=maskFromActive(); if(m===combo.mask) return; combo.mask=m; weaver.reset(m); }
-    let last=performance.now(); function loop(){ const now=performance.now(); const dt=(now-last)/1000; last=now; weaver.draw(dt); requestAnimationFrame(loop); }
-    function start(){ resize(); weaver.computeAnchors(); weaver.reset(0); loop(); onComboChange(); ensureVideo(); }
+    let last=performance.now();
+    function loop(){ const now=performance.now(); const dt=(now-last)/1000; last=now; weaver.draw(dt); requestAnimationFrame(loop); }
+
+    function start(){ resize(); weaver.computeAnchors(); weaver.reset(0); loop(); onComboChange(); tryPlay(); }
     start();
   })();
   </script>
